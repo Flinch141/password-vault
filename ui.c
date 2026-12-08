@@ -32,3 +32,41 @@ int ui_read_int(const char *prompt, int min, int max)
         printf("Ошибка: введите целое число от %d до %d\n", min, max);
     }
 }
+/* Сколько символов в строке (а не байт). Кириллица в UTF-8 занимает 2 байта. */
+static int utf8_len(const char *s)
+{
+    int n = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        if (((unsigned char)s[i] & 0xC0) != 0x80) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* Печатает строку и добивает пробелами до ширины width. */
+static void print_padded(const char *s, int width)
+{
+    printf("%s", s);
+    for (int i = utf8_len(s); i < width; i++) {
+        printf(" ");
+    }
+}
+
+void ui_print_table(const Record records[], int count)
+{
+    if (count == 0) {
+        printf("(записей нет)\n");
+        return;
+    }
+
+    print_padded("сервис", 16);
+    print_padded("логин", 16);
+    printf("пароль\n");
+
+    for (int i = 0; i < count; i++) {
+        print_padded(records[i].service, 16);
+        print_padded(records[i].login, 16);
+        printf("********\n");
+    }
+}
