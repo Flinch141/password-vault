@@ -33,6 +33,40 @@ int ui_read_int(const char *prompt, int min, int max)
         printf("Ошибка: введите целое число от %d до %d\n", min, max);
     }
 }
+
+int ui_read_word(const char *prompt, char *out, int size)
+{
+    char line[256];
+
+    while (1) {
+        printf("%s", prompt);
+
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            return -1;
+        }
+
+        if (strchr(line, '\n') == NULL) {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) { }
+            printf("Ошибка: слишком длинный ввод\n");
+            continue;
+        }
+
+        line[strcspn(line, "\n")] = '\0';
+
+        if (line[0] == '\0') {
+            printf("Ошибка: пустой ввод\n");
+        } else if (strchr(line, ' ') != NULL) {
+            printf("Ошибка: пробелы использовать нельзя\n");
+        } else if ((int)strlen(line) >= size) {
+            printf("Ошибка: максимум %d символов\n", size - 1);
+        } else {
+            strcpy(out, line);
+            return 0;
+        }
+    }
+}
+
 /* Сколько символов в строке (а не байт). Кириллица в UTF-8 занимает 2 байта. */
 static int utf8_len(const char *s)
 {
@@ -53,21 +87,21 @@ static void print_padded(const char *s, int width)
         printf(" ");
     }
 }
-
+//Эта функция печатает заголовок таблицы с тремя столбцами: "сервис", "логин" и "пароль".
 static void print_header(void)
 {
     print_padded("сервис", 16);
     print_padded("логин", 16);
     printf("пароль\n");
 }
-
+// Эта функция печатает одну строку таблицы с данными из структуры Record. Она использует функцию print_padded для выравнивания столбцов и заменяет пароль на звездочки.
 static void print_row(const Record *r)
 {
     print_padded(r->service, 16);
     print_padded(r->login, 16);
     printf("********\n");
 }
-
+// Эта функция печатает таблицу с записями. Если записей нет, она выводит сообщение "(записей нет)". В противном случае она вызывает функции print_header и print_row для отображения заголовка и каждой записи.
 void ui_print_table(const Record records[], int count)
 {
     if (count == 0) {
