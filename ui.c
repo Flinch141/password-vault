@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "ui.h"
 
 void ui_print_menu(void)
@@ -53,6 +54,20 @@ static void print_padded(const char *s, int width)
     }
 }
 
+static void print_header(void)
+{
+    print_padded("сервис", 16);
+    print_padded("логин", 16);
+    printf("пароль\n");
+}
+
+static void print_row(const Record *r)
+{
+    print_padded(r->service, 16);
+    print_padded(r->login, 16);
+    printf("********\n");
+}
+
 void ui_print_table(const Record records[], int count)
 {
     if (count == 0) {
@@ -60,13 +75,28 @@ void ui_print_table(const Record records[], int count)
         return;
     }
 
-    print_padded("сервис", 16);
-    print_padded("логин", 16);
-    printf("пароль\n");
+    print_header();
+    for (int i = 0; i < count; i++) {
+        print_row(&records[i]);
+    }
+}
+
+int ui_find(const Record records[], int count, const char *query)
+{
+    int found = 0;
 
     for (int i = 0; i < count; i++) {
-        print_padded(records[i].service, 16);
-        print_padded(records[i].login, 16);
-        printf("********\n");
+        if (strstr(records[i].service, query) != NULL) {
+            if (found == 0) {
+                print_header();
+            }
+            print_row(&records[i]);
+            found++;
+        }
     }
+
+    if (found == 0) {
+        printf("Ничего не найдено.\n");
+    }
+    return found;
 }
