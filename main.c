@@ -45,7 +45,6 @@ static void add_record(Record records[], int *count, int shift)
         generate_password(len, r.password);
         printf("Сгенерирован пароль: %s\n", r.password);
     }
-    printf("Надёжность пароля: %d/100\n", password_strength(r.password));
 
     records[*count] = r;
     (*count)++;
@@ -78,6 +77,24 @@ static void delete_record(Record records[], int *count, int shift)
         printf("Запись удалена.\n");
 }
 
+/* Показывает пароль выбранной записи открытым текстом. */
+static void show_password(const Record records[], int count)
+{
+    int n;
+
+    if (count == 0) {
+        printf("Записей нет.\n");
+        return;
+    }
+    ui_print_table(records, count);
+    n = ui_read_int("Номер записи (0 - отмена): ", 0, count);
+    if (n == 0) return;
+
+    printf("%s | %s | пароль: %s\n",
+           records[n - 1].service, records[n - 1].login,
+           records[n - 1].password);
+}
+
 int main(void)
 {
     Record records[MAX_RECORDS];
@@ -98,8 +115,8 @@ int main(void)
 
     for (;;) {
         printf("\n1 - показать все\n2 - добавить\n3 - найти по сервису\n"
-               "4 - удалить\n0 - выход\n");
-        choice = ui_read_int("Выбор: ", 0, 4);
+               "4 - удалить\n5 - показать пароль\n0 - выход\n");
+        choice = ui_read_int("Выбор: ", 0, 5);
 
         if (choice == 0) {
             break;
@@ -114,6 +131,8 @@ int main(void)
             ui_find(records, count, query);
         } else if (choice == 4) {
             delete_record(records, &count, shift);
+        } else if (choice == 5) {
+            show_password(records, count);
         }
     }
 
