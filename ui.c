@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ui.h"
+#include "generator.h"
 
 void ui_print_menu(void)
 {
@@ -87,21 +88,39 @@ static void print_padded(const char *s, int width)
         printf(" ");
     }
 }
-//Эта функция печатает заголовок таблицы с тремя столбцами: "сервис", "логин" и "пароль".
+
+/* Рисует полоску надёжности из 10 клеток: заполненные и пустые. */
+static void print_bar(int strength)
+{
+    int filled = strength / 10;
+
+    for (int i = 0; i < 10; i++) {
+        printf("%s", i < filled ? "█" : "░");
+    }
+}
+
+/* Печатает заголовок таблицы с четырьмя столбцами: сервис, логин, пароль, надёжность. */
 static void print_header(void)
 {
     print_padded("сервис", 16);
     print_padded("логин", 16);
-    printf("пароль\n");
+    print_padded("пароль", 12);
+    printf("надежность\n");
 }
-// Эта функция печатает одну строку таблицы с данными из структуры Record. Она использует функцию print_padded для выравнивания столбцов и заменяет пароль на звездочки.
+
+/* Печатает одну строку таблицы: пароль звёздочками, рядом полоска и число. */
 static void print_row(const Record *r)
 {
+    int strength = password_strength(r->password);
+
     print_padded(r->service, 16);
     print_padded(r->login, 16);
-    printf("********\n");
+    print_padded("********", 12);
+    print_bar(strength);
+    printf(" %3d\n", strength);
 }
-// Эта функция печатает таблицу с записями. Если записей нет, она выводит сообщение "(записей нет)". В противном случае она вызывает функции print_header и print_row для отображения заголовка и каждой записи.
+
+/* Печатает таблицу с записями. Если записей нет, выводит "(записей нет)". */
 void ui_print_table(const Record records[], int count)
 {
     if (count == 0) {
